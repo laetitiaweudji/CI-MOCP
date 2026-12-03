@@ -1,16 +1,16 @@
-import { ShieldAlert } from "lucide-react";
 import { useParams } from "react-router-dom";
 
 import BackButton from "../../components/common/BackButton";
 import Breadcrumbs from "../../components/common/Breadcrumbs";
 import Card from "../../components/common/Card";
-import EmptyState from "../../components/common/EmptyState";
 import LoadingState from "../../components/common/LoadingState";
 import PageHeader from "../../components/common/PageHeader";
 import StatusBadge from "../../components/common/StatusBadge";
 import ClaimTabs from "../../components/officer/ClaimTabs";
 import { getStatusTone } from "../../utils/statusTone";
 import ClaimWorkspaceError from "../../components/officer/ClaimWorkspaceError";
+import AiFraudModelPanel from "../../components/officer/AiFraudModelPanel";
+import RuleBasedFraudPanel from "../../components/officer/RuleBasedFraudPanel";
 import { useClaimWorkspace } from "../../hooks/useClaimWorkspace";
 
 const INDICATORS = [
@@ -50,11 +50,11 @@ export default function FraudRiskPage() {
       <ClaimTabs claimId={claim.Claim_ID} />
       <BackButton fallback={`/officer/claims/${claim.Claim_ID}`} />
 
-      {!risk ? (
-        <Card>
-          <EmptyState icon={ShieldAlert} title="AI fraud analysis will appear here when the AI service is connected." />
-        </Card>
-      ) : (
+      <RuleBasedFraudPanel data={data} />
+
+      <AiFraudModelPanel claimId={claim.Claim_ID} />
+
+      {risk && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <Card>

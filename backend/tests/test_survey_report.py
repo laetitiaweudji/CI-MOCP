@@ -15,7 +15,7 @@ import pytest
 from app.db.session import SessionLocal
 from app.db_models.surveyor_inspection import SurveyorInspection
 from tests.conftest import auth_headers
-from tests.surveyor_records import COMPLETE_FINDINGS, surveyor_records  # noqa: F401 - fixture
+from tests.surveyor_records import COMPLETE_FINDINGS, real_jpeg, surveyor_records  # noqa: F401 - fixture
 
 
 def _report(client, token, claim_id, suffix=""):
@@ -35,8 +35,20 @@ def _stored(inspection_id):
 
 def test_submission_requires_a_damage_record_when_damage_was_observed(surveyor_records):
     inspection = surveyor_records.start_inspection(**COMPLETE_FINDINGS)
-    surveyor_records.capture_photo()
 
+    # The Evidence step is now locked until a damage record exists, so no
+    # photo can be captured first...
+    capture = surveyor_records.client.post(
+        "/api/v1/surveyor/evidence/capture",
+        headers=auth_headers(surveyor_records.token),
+        data={"claim_id": surveyor_records.claim_id, "evidence_type": "Vehicle Damage Close-up",
+              "latitude": "13.0827", "longitude": "80.2707", "accuracy_m": "12.0"},
+        files={"photo": ("capture.jpg", real_jpeg(), "image/jpeg")},
+    )
+    assert capture.status_code == 409
+    assert "save at least one vehicle damage record before adding evidence" in capture.json()["detail"]
+
+    # ...and submission is still refused for the missing damage record.
     response = surveyor_records.patch(inspection["Inspection_ID"], {"Survey_Report_Submitted": True})
     assert response.status_code == 400
     assert "no vehicle damage record" in response.json()["detail"]
@@ -260,7 +272,7 @@ def test_future_scheduled_inspection_cannot_be_started(client, surveyor_token, s
             headers=auth_headers(surveyor_token),
         )
         assert response.status_code == 409
-        assert "scheduled for" in response.json()["detail"]
+        assert "will become available on" in response.json()["detail"]
         detail = client.get(f"/api/v1/surveyor/claims/{seed_data['claim1']}", headers=auth_headers(surveyor_token)).json()
         assert detail["workflow"]["schedule"]["reached"] is False
     finally:

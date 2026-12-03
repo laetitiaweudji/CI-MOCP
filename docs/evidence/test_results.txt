@@ -1,0 +1,21 @@
+CI-MICOP test results
+Run on: 2026-12-03 13:41     | Python 3.13.3 | Windows 11 | base commit e1fdbf4 plus the fraud-model work in this commit
+
+== Backend (FastAPI) ==
+Command: cd backend && venv\Scripts\python.exe -m pytest -q -rs
+Result:  1045 passed, 2 skipped, 0 failed
+Skipped (expected - Tesseract is installed, so the 'OCR unavailable' path cannot run):
+  SKIPPED [1] tests\test_document_analysis.py:105: Tesseract is installed in this environment - the unavailable path does not apply.
+  SKIPPED [1] tests\test_document_analysis.py:205: Tesseract is installed in this environment - the unavailable path does not apply.
+Summary line: 1045 passed, 2 skipped, 9 warnings in 43.69s
+
+== AI/ML (ai_ml/) ==
+Command: ai_ml\venv\Scripts\python.exe -m pytest ai_ml/tests -q
+Result:  101 passed, 0 failed
+Summary line: 101 passed, 3 warnings in 15.98s
+
+== Notes ==
+- All warnings are deprecation notices, not failures: SWIG and Starlette/httpx (backend), shap colour maps (AI/ML).
+  One points to our code: backend/app/api/v1/routers/officer.py:100 uses HTTP_422_UNPROCESSABLE_ENTITY,
+  which Starlette renamed to HTTP_422_UNPROCESSABLE_CONTENT.
+- Five backend tests were updated to match stricter app rules from Oct 2026; no check was removed.

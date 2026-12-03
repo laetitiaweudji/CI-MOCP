@@ -22,6 +22,7 @@ from app.db_models.claim import Claim
 from app.db_models.claim_decision_audit import ClaimDecisionAudit
 from app.db_models.evidence import Evidence
 from app.services import evidence_duplication as ed
+from app.services import evidence_storage
 from tests.conftest import TEST_PASSWORD, auth_headers
 from tests.evidence_duplication_corpus import CORPUS, jpeg_bytes, scene
 from tests.test_evidence import _upload, created_evidence_ids  # noqa: F401
@@ -112,6 +113,16 @@ def _login_surveyor2(client):
     return response.json()["access_token"]
 
 
+def _corrupt_stored_photo(evidence_id):
+    db = SessionLocal()
+    try:
+        row = db.get(Evidence, evidence_id)
+        path = evidence_storage.storage_path_for(row.Claim_ID, row.Evidence_ID, row.File_Name)
+    finally:
+        db.close()
+    path.write_bytes(b"\xff\xd8\xff\xe0" + uuid4().bytes)
+
+
 def _upload_ok(client, token, claim_id, filename, content, created):
     response = _upload(client, token, claim_id, filename, content)
     assert response.status_code == 201, response.text
@@ -167,10 +178,19 @@ def test_end_to_end_different_photo_is_no_match_found(
 def test_end_to_end_undecodable_photo_is_unavailable(
     client, surveyor_token, officer_token, seed_data, created_evidence_ids
 ):
-    content = b"\xff\xd8\xff\xe0" + uuid4().bytes  # passes the upload signature check, is not a real image
-    evidence_id = _upload_ok(client, surveyor_token, seed_data["claim1"], "broken.jpg", content, created_evidence_ids)
+    # Capture now refuses a photo that cannot be decoded, so a broken file can
+    # only exist if a stored photo is damaged afterwards. Simulate that.
+    evidence_id = _upload_ok(client, surveyor_token, seed_data["claim1"], "front.jpg", _unique_scene_bytes(), created_evidence_ids)
+    _corrupt_stored_photo(evidence_id)
     result = _result_for(_check(client, officer_token, seed_data["claim1"]).json(), evidence_id)
     assert result["status"] == "UNAVAILABLE"
+
+
+def test_capture_rejects_a_photo_that_cannot_be_decoded(client, surveyor_token, seed_data):
+    content = b"\xff\xd8\xff\xe0" + uuid4().bytes  # passes the signature check, is not a real image
+    response = _upload(client, surveyor_token, seed_data["claim1"], "broken.jpg", content)
+    assert response.status_code == 400
+    assert "could not be read as an image" in response.json()["detail"]
 
 
 def test_customer_and_surveyor_cannot_run_the_check(client, customer1_token, surveyor_token, seed_data):

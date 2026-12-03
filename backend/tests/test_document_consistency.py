@@ -303,7 +303,9 @@ def test_cross_customer_cannot_trigger_consistency_check_on_anothers_document(
     analyzed_document_ids.append(document_id)
 
     response = client.post(f"/api/v1/documents/{document_id}/analyze", headers=auth_headers(customer2_token))
-    assert response.status_code == 403
+    # Another customer's document answers 404, exactly like a missing one, so a
+    # guessed ID reveals nothing (routers/documents.py _get_visible_document_or_404).
+    assert response.status_code == 404
 
 
 def test_existing_rbac_on_claim_level_endpoint_unchanged(client, customer1_token, surveyor_token, seed_data):

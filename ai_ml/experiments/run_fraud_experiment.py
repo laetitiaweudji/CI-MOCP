@@ -13,6 +13,7 @@ here should be read as production fraud-detection performance.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import joblib
@@ -39,7 +40,9 @@ from ai_ml.models.train_fraud_models import (
 
 TARGET = "frd_Fraud_Label"
 RANDOM_SEED = 42
-ARTIFACT_DIR = Path(__file__).resolve().parents[1] / "model_artifacts"
+# CI_MICOP_ARTIFACT_DIR keeps a second run (e.g. on the extended dataset)
+# from overwriting the original model files. Unset = ai_ml/model_artifacts.
+ARTIFACT_DIR = Path(os.getenv("CI_MICOP_ARTIFACT_DIR") or Path(__file__).resolve().parents[1] / "model_artifacts")
 
 EXPLANATORY_COLUMNS_FOR_ERROR_ANALYSIS = [
     "Claim_Type", "Claim_Amount", "cdc_Overall_Consistency_Status",

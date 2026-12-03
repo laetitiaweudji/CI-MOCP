@@ -22,6 +22,7 @@ from app.db_models.claim import Claim
 from app.db_models.claim_decision_audit import ClaimDecisionAudit
 from app.db_models.evidence import Evidence
 from app.services import evidence_quality as eq
+from app.services import evidence_storage
 from tests.conftest import auth_headers
 from tests.evidence_duplication_corpus import jpeg_bytes
 from tests.photo_quality_corpus import CORPUS, textured_scene
@@ -151,12 +152,28 @@ def test_end_to_end_clear_and_problem_photos(client, surveyor_token, officer_tok
 
 
 def test_end_to_end_undecodable_photo_is_unavailable(client, surveyor_token, officer_token, seed_data, created_evidence_ids):
+    # Capture now refuses a photo that cannot be decoded, so a broken file can
+    # only exist if a stored photo is damaged afterwards. Simulate that.
     evidence_id = _upload_ok(
-        client, surveyor_token, seed_data["claim1"], "broken.jpg", b"\xff\xd8\xff\xe0" + uuid4().bytes, created_evidence_ids
+        client, surveyor_token, seed_data["claim1"], "front.jpg", jpeg_bytes(textured_scene(_seed())), created_evidence_ids
     )
+    db = SessionLocal()
+    try:
+        row = db.get(Evidence, evidence_id)
+        path = evidence_storage.storage_path_for(row.Claim_ID, row.Evidence_ID, row.File_Name)
+    finally:
+        db.close()
+    path.write_bytes(b"\xff\xd8\xff\xe0" + uuid4().bytes)
+
     result = _result_for(_check(client, officer_token, seed_data["claim1"]).json(), evidence_id)
     assert result["status"] == "UNAVAILABLE"
     assert result["measurements"] is None
+
+
+def test_capture_rejects_a_photo_that_cannot_be_decoded(client, surveyor_token, seed_data):
+    response = _upload(client, surveyor_token, seed_data["claim1"], "broken.jpg", b"\xff\xd8\xff\xe0" + uuid4().bytes)
+    assert response.status_code == 400
+    assert "could not be read as an image" in response.json()["detail"]
 
 
 def test_only_this_claims_photos_are_checked(

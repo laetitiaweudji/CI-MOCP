@@ -44,6 +44,11 @@ export async function analyzeClaimDocuments(claimId) {
 // result and the FIR <-> Survey Report narrative result as two SEPARATE
 // fields - see services/semantic_consistency.py. Reads already-extracted
 // text only; never re-runs OCR and never writes to the database.
+export async function scoreClaimWithFraudModel(claimId) {
+  const response = await apiClient.post(`/officer/claims/${claimId}/fraud-model/score`);
+  return response.data;
+}
+
 export async function checkClaimConsistency(claimId) {
   const response = await apiClient.post(`/officer/claims/${claimId}/documents/semantic-consistency`);
   return response.data;

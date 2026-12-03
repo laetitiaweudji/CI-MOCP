@@ -87,6 +87,7 @@ def _analysis_summary(analysis) -> str:
 
 LOCATION_STATUS_TEXT = {
     "captured": "Location captured",
+    "map_selected": "Map-selected - GPS not verified",
     "unavailable": "Location unavailable",
     "accuracy_insufficient": "Location accuracy insufficient",
 }
@@ -107,7 +108,12 @@ def _capture_rows(capture: dict | None, qualifying: bool | None) -> list[tuple[s
     server = capture.get("server") or {}
     checks = capture.get("checks") or {}
     if client.get("latitude") is not None:
-        location = f'{client["latitude"]:.6f}, {client["longitude"]:.6f} (&#177;{client["accuracy_m"]:.0f} m)'
+        location = f'{client["latitude"]:.6f}, {client["longitude"]:.6f}'
+        if client.get("accuracy_m") is not None:
+            location += f' (&#177;{client["accuracy_m"]:.0f} m)'
+        elif client.get("address_label"):
+            # A map-selected point has no GPS accuracy figure - never invent one.
+            location += f' ({escape(str(client["address_label"]))})'
     else:
         location = f'Not available ({escape(str(client.get("error") or "not provided"))})'
     time_status = CLIENT_TIME_TEXT.get(checks.get("client_time_status"), "not checked")

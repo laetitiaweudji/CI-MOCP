@@ -7,13 +7,16 @@ database/schema.sql) so downstream code can refer to a table the same way
 whether it eventually comes from Postgres or from these raw files.
 """
 
+import os
 from pathlib import Path
 
 import pandas as pd
 
 # ai_ml/common/data_loader.py -> parents[1] == ai_ml/
 AI_ML_DIR = Path(__file__).resolve().parents[1]
-DATASET_DIR = AI_ML_DIR / "datasets" / "CI_MICOP_15_Tables_Complete"
+# CI_MICOP_DATASET_DIR can point at another copy of the 15 tables (e.g. the
+# extended synthetic dataset). Unset = the original team dataset.
+DATASET_DIR = Path(os.getenv("CI_MICOP_DATASET_DIR") or AI_ML_DIR / "datasets" / "CI_MICOP_15_Tables_Complete")
 
 # Maps each CI-MICOP table name to its source file. authentication_users
 # deliberately points at CI_MICOP_Authentication_Users.xlsx (660 rows), not

@@ -62,6 +62,7 @@ from app.services import (
     evidence_duplication,
     evidence_quality,
     evidence_storage,
+    fraud_model_client,
     repair_estimate_checks,
     semantic_consistency,
     surveyor_assignment,
@@ -246,6 +247,20 @@ def run_live_ai_analysis(
     persisted - see services/ai_pipeline.py and
     docs/project_documentation/LIVE_AI_PIPELINE.md."""
     return ai_pipeline.run_claim_ai_analysis(db, claim_id)
+
+
+@router.post("/claims/{claim_id}/fraud-model/score")
+def score_claim_with_fraud_model(
+    claim_id: str,
+    current_user: AuthenticationUser = Depends(_officer_or_admin),
+    db: Session = Depends(get_db),
+):
+    """Scores THIS claim with the trained Random Forest fraud model served
+    by the local AI service (ai_ml/serving/fraud_model_server.py).
+    Analyze-only: nothing is persisted and the decision is never touched.
+    Returns available=False when the AI service is not running."""
+    claim = get_claim_or_403(db, claim_id, current_user)
+    return fraud_model_client.score_claim(db, claim)
 
 
 @router.post("/claims/{claim_id}/documents/analyze", response_model=ClaimDocumentAnalysisOut)

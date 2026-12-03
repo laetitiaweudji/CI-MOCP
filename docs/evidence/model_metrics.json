@@ -1,0 +1,107 @@
+{
+  "rule_baseline": {
+    "accuracy": 0.577570093457944,
+    "precision": 0.2357142857142857,
+    "recall": 0.8461538461538461,
+    "f1": 0.3687150837988827,
+    "roc_auc": 0.7287633956124109,
+    "pr_auc": 0.2607156418542081,
+    "confusion_matrix": [
+      [
+        243,
+        214
+      ],
+      [
+        12,
+        66
+      ]
+    ],
+    "n_test": 535,
+    "n_positive_actual": 78,
+    "n_positive_predicted": 280
+  },
+  "logistic_regression_0.5": {
+    "accuracy": 0.685981308411215,
+    "precision": 0.21153846153846154,
+    "recall": 0.4230769230769231,
+    "f1": 0.28205128205128205,
+    "roc_auc": 0.6494697862312742,
+    "pr_auc": 0.28172303954961153,
+    "confusion_matrix": [
+      [
+        334,
+        123
+      ],
+      [
+        45,
+        33
+      ]
+    ],
+    "n_test": 535,
+    "n_positive_actual": 78,
+    "n_positive_predicted": 156
+  },
+  "logistic_regression_calibrated": {
+    "accuracy": 0.685981308411215,
+    "precision": 0.21153846153846154,
+    "recall": 0.4230769230769231,
+    "f1": 0.28205128205128205,
+    "roc_auc": 0.6494697862312742,
+    "pr_auc": 0.28172303954961153,
+    "confusion_matrix": [
+      [
+        334,
+        123
+      ],
+      [
+        45,
+        33
+      ]
+    ],
+    "n_test": 535,
+    "n_positive_actual": 78,
+    "n_positive_predicted": 156
+  },
+  "random_forest_0.5": {
+    "accuracy": 0.7869158878504673,
+    "precision": 0.359375,
+    "recall": 0.5897435897435898,
+    "f1": 0.44660194174757284,
+    "roc_auc": 0.7937496493295181,
+    "pr_auc": 0.4858015104227308,
+    "confusion_matrix": [
+      [
+        375,
+        82
+      ],
+      [
+        32,
+        46
+      ]
+    ],
+    "n_test": 535,
+    "n_positive_actual": 78,
+    "n_positive_predicted": 128
+  },
+  "random_forest_calibrated": {
+    "accuracy": 0.7869158878504673,
+    "precision": 0.359375,
+    "recall": 0.5897435897435898,
+    "f1": 0.44660194174757284,
+    "roc_auc": 0.7937496493295181,
+    "pr_auc": 0.4858015104227308,
+    "confusion_matrix": [
+      [
+        375,
+        82
+      ],
+      [
+        32,
+        46
+      ]
+    ],
+    "n_test": 535,
+    "n_positive_actual": 78,
+    "n_positive_predicted": 128
+  }
+}
